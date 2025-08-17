@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>نظام تسجيل الدوام - إدارة المشاريع</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/styles.css">
+    <link rel="stylesheet" href="css/attendance.css">
+</head>
+<body>
+    <div class="attendance-container">
+        <!-- Header -->
+        <header class="page-header">
+            <div class="page-title">
+                <i class="fas fa-clock"></i>
+                <h1>نظام تسجيل الدوام</h1>
+            </div>
+            <div class="header-actions">
+                <button class="btn btn-primary" onclick="showAttendanceReportModal()">
+                    <i class="fas fa-chart-bar"></i>
+                    تقرير الدوام
+                </button>
+                <a href="dashboard.html" class="btn">
+                    <i class="fas fa-arrow-right"></i>
+                    العودة للوحة التحكم
+                </a>
+            </div>
+        </header>
+
+        <!-- Current Time Display -->
+        <div class="time-display">
+            <div class="current-time">
+                <div class="time-info">
+                    <h2 id="currentTime">00:00:00</h2>
+                    <p id="currentDate">الثلاثاء، 1 يناير 2024</p>
+                </div>
+                <div class="attendance-actions">
+                    <button id="checkInBtn" class="attendance-btn check-in" onclick="checkIn()">
+                        <i class="fas fa-sign-in-alt"></i>
+                        <span>تسجيل الحضور</span>
+                        <small>بداية الدوام</small>
+                    </button>
+                    <button id="checkOutBtn" class="attendance-btn check-out" onclick="checkOut()" disabled>
+                        <i class="fas fa-sign-out-alt"></i>
+                        <span>تسجيل الانصراف</span>
+                        <small>نهاية الدوام</small>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Today's Attendance Status -->
+        <div class="today-status">
+            <div class="status-card">
+                <div class="status-header">
+                    <h3>حالة دوام اليوم</h3>
+                    <span class="status-badge" id="todayStatus">لم يتم التسجيل</span>
+                </div>
+                <div class="status-details">
+                    <div class="detail-item">
+                        <i class="fas fa-clock"></i>
+                        <div>
+                            <label>وقت الحضور</label>
+                            <span id="checkInTime">--:--</span>
+                        </div>
+                    </div>
+                    <div class="detail-item">
+                        <i class="fas fa-clock"></i>
+                        <div>
+                            <label>وقت الانصراف</label>
+                            <span id="checkOutTime">--:--</span>
+                        </div>
+                    </div>
+                    <div class="detail-item">
+                        <i class="fas fa-hourglass-half"></i>
+                        <div>
+                            <label>إجمالي الساعات</label>
+                            <span id="totalHours">0:00</span>
+                        </div>
+                    </div>
+                    <div class="detail-item">
+                        <i class="fas fa-pause"></i>
+                        <div>
+                            <label>وقت الاستراحة</label>
+                            <span id="breakTime">0:00</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Break Management -->
+            <div class="break-management">
+                <h3>إدارة الاستراحة</h3>
+                <div class="break-actions">
+                    <button id="startBreakBtn" class="btn btn-warning" onclick="startBreak()" disabled>
+                        <i class="fas fa-pause"></i>
+                        بداية الاستراحة
+                    </button>
+                    <button id="endBreakBtn" class="btn btn-success" onclick="endBreak()" disabled>
+                        <i class="fas fa-play"></i>
+                        نهاية الاستراحة
+                    </button>
+                </div>
+                <div class="break-timer">
+                    <span>وقت الاستراحة الحالي: </span>
+                    <span id="currentBreakTime">0:00</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Weekly Summary -->
+        <div class="weekly-summary">
+            <div class="summary-header">
+                <h3>ملخص الأسبوع</h3>
+                <div class="week-navigation">
+                    <button class="btn-icon" onclick="previousWeek()">
+                        <i class="fas fa-chevron-right"></i>
+                    </button>
+                    <span id="currentWeek">الأسبوع الحالي</span>
+                    <button class="btn-icon" onclick="nextWeek()">
+                        <i class="fas fa-chevron-left"></i>
+                    </button>
+                </div>
+            </div>
+            
+            <div class="week-stats">
+                <div class="stat-item">
+                    <div class="stat-icon">
+                        <i class="fas fa-calendar-check"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h4 id="weekDaysWorked">0</h4>
+                        <p>أيام العمل</p>
+                    </div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-icon">
+                        <i class="fas fa-clock"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h4 id="weekTotalHours">0:00</h4>
+                        <p>إجمالي الساعات</p>
+                    </div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-icon">
+                        <i class="fas fa-chart-line"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h4 id="weekAvgHours">0:00</h4>
+                        <p>متوسط الساعات اليومية</p>
+                    </div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-icon">
+                        <i class="fas fa-percentage"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h4 id="weekAttendanceRate">0%</h4>
+                        <p>معدل الحضور</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Weekly Calendar -->
+        <div class="weekly-calendar">
+            <h3>تقويم الأسبوع</h3>
+            <div class="calendar-grid" id="weeklyCalendar">
+                <!-- Calendar days will be generated here -->
+            </div>
+        </div>
+
+        <!-- Recent Attendance History -->
+        <div class="attendance-history">
+            <div class="history-header">
+                <h3>سجل الدوام الأخير</h3>
+                <button class="btn btn-primary" onclick="showFullHistoryModal()">
+                    <i class="fas fa-history"></i>
+                    عرض السجل الكامل
+                </button>
+            </div>
+            <div class="history-table-container">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>التاريخ</th>
+                            <th>الحضور</th>
+                            <th>الانصراف</th>
+                            <th>إجمالي الساعات</th>
+                            <th>الاستراحة</th>
+                            <th>الحالة</th>
+                        </tr>
+                    </thead>
+                    <tbody id="historyTableBody">
+                        <!-- History records will be loaded here -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Attendance Report Modal -->
+    <div id="attendanceReportModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>تقرير الدوام</h3>
+                <button class="close" onclick="closeModal('attendanceReportModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="report-filters">
+                    <div class="form-group">
+                        <label>من تاريخ:</label>
+                        <input type="date" id="reportStartDate" class="form-control">
+                    </div>
+                    <div class="form-group">
+                        <label>إلى تاريخ:</label>
+                        <input type="date" id="reportEndDate" class="form-control">
+                    </div>
+                    <div class="form-group admin-only">
+                        <label>الموظف:</label>
+                        <select id="reportEmployee" class="form-control">
+                            <option value="">جميع الموظفين</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="report-summary" id="reportSummary">
+                    <!-- Report summary will be displayed here -->
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-primary" onclick="generateReport()">
+                    <i class="fas fa-chart-bar"></i>
+                    إنشاء التقرير
+                </button>
+                <button class="btn btn-success" onclick="exportReport()">
+                    <i class="fas fa-download"></i>
+                    تصدير
+                </button>
+                <button class="btn" onclick="closeModal('attendanceReportModal')">إغلاق</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Full History Modal -->
+    <div id="fullHistoryModal" class="modal">
+        <div class="modal-content large-modal">
+            <div class="modal-header">
+                <h3>السجل الكامل للدوام</h3>
+                <button class="close" onclick="closeModal('fullHistoryModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="history-filters">
+                    <div class="form-group">
+                        <label>البحث:</label>
+                        <input type="text" id="historySearch" class="form-control" 
+                               placeholder="ابحث بالتاريخ أو الحالة..." oninput="filterHistory()">
+                    </div>
+                    <div class="form-group">
+                        <label>الشهر:</label>
+                        <select id="historyMonth" class="form-control" onchange="filterHistory()">
+                            <option value="">جميع الشهور</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>الحالة:</label>
+                        <select id="historyStatus" class="form-control" onchange="filterHistory()">
+                            <option value="">جميع الحالات</option>
+                            <option value="present">حاضر</option>
+                            <option value="absent">غائب</option>
+                            <option value="late">متأخر</option>
+                            <option value="early_leave">انصراف مبكر</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="full-history-table">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>التاريخ</th>
+                                <th>اليوم</th>
+                                <th>الحضور</th>
+                                <th>الانصراف</th>
+                                <th>إجمالي الساعات</th>
+                                <th>الاستراحة</th>
+                                <th>الحالة</th>
+                                <th>الملاحظات</th>
+                            </tr>
+                        </thead>
+                        <tbody id="fullHistoryTableBody">
+                            <!-- Full history will be loaded here -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Firebase Configuration -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+        import { getFirestore } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+        import { getAuth } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+        import { getStorage } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-storage.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyDLMLtcedM116Iqh5-WiY72DKkdDGAp0ds",
+            authDomain: "zela-general-administrat-f01c8.firebaseapp.com",
+            databaseURL: "https://zela-general-administrat-f01c8-default-rtdb.firebaseio.com",
+            projectId: "zela-general-administrat-f01c8",
+            storageBucket: "zela-general-administrat-f01c8.firebasestorage.app",
+            messagingSenderId: "321074494055",
+            appId: "1:321074494055:web:bc5fa016d5f701f2d7f2c2",
+            measurementId: "G-LXFKKER5R6"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        window.db = getFirestore(app);
+        window.auth = getAuth(app);
+        window.storage = getStorage(app);
+    </script>
+
+    <script src="js/attendance.js"></script>
+</body>
+</html>
