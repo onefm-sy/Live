@@ -1,0 +1,1347 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>نظام تسجيل الدوام - إدارة الحضور والانصراف</title>
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <!-- Google Fonts - Arabic -->
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <style>
+        :root {
+            --primary-color: #2563eb;
+            --secondary-color: #64748b;
+            --success-color: #059669;
+            --warning-color: #d97706;
+            --danger-color: #dc2626;
+            --dark-color: #1e293b;
+            --light-color: #f8fafc;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Noto Sans Arabic', sans-serif;
+            background: #f8fafc;
+            direction: rtl;
+            min-height: 100vh;
+        }
+
+        .container-fluid {
+            padding: 0;
+        }
+
+        .main-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 2rem 0;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .main-header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.1);
+            z-index: 1;
+        }
+
+        .header-content {
+            position: relative;
+            z-index: 2;
+        }
+
+        .header-title {
+            font-size: 3rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+        }
+
+        .header-subtitle {
+            font-size: 1.3rem;
+            opacity: 0.9;
+        }
+
+        .back-btn {
+            position: absolute;
+            top: 2rem;
+            right: 2rem;
+            background: rgba(255,255,255,0.2);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            padding: 0.5rem 1rem;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            z-index: 3;
+        }
+
+        .back-btn:hover {
+            background: rgba(255,255,255,0.3);
+            color: white;
+        }
+
+        .content-area {
+            padding: 3rem 0;
+        }
+
+        .attendance-clock {
+            background: white;
+            border-radius: 20px;
+            padding: 3rem;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            text-align: center;
+            margin-bottom: 3rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .attendance-clock::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 100px;
+            height: 100px;
+            background: linear-gradient(45deg, var(--success-color), #10b981);
+            border-radius: 0 20px 0 100px;
+            opacity: 0.1;
+        }
+
+        .current-time {
+            font-size: 4rem;
+            font-weight: 700;
+            color: var(--dark-color);
+            margin-bottom: 1rem;
+            font-family: 'Courier New', monospace;
+        }
+
+        .current-date {
+            font-size: 1.5rem;
+            color: var(--secondary-color);
+            margin-bottom: 2rem;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 0.75rem 2rem;
+            border-radius: 25px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 2rem;
+        }
+
+        .status-badge.not-clocked {
+            background: linear-gradient(45deg, #fbbf24, #f59e0b);
+            color: white;
+        }
+
+        .status-badge.clocked-in {
+            background: linear-gradient(45deg, var(--success-color), #10b981);
+            color: white;
+        }
+
+        .status-badge.completed {
+            background: linear-gradient(45deg, var(--primary-color), #3b82f6);
+            color: white;
+        }
+
+        .attendance-buttons {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .btn-attendance {
+            padding: 1rem 2rem;
+            border-radius: 15px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            border: none;
+            transition: all 0.3s ease;
+            min-width: 150px;
+        }
+
+        .btn-clock-in {
+            background: linear-gradient(45deg, var(--success-color), #10b981);
+            color: white;
+        }
+
+        .btn-clock-in:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(5, 150, 105, 0.3);
+            color: white;
+        }
+
+        .btn-clock-out {
+            background: linear-gradient(45deg, var(--danger-color), #ef4444);
+            color: white;
+        }
+
+        .btn-clock-out:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(220, 38, 38, 0.3);
+            color: white;
+        }
+
+        .btn-break {
+            background: linear-gradient(45deg, var(--warning-color), #f59e0b);
+            color: white;
+        }
+
+        .btn-break:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(217, 119, 6, 0.3);
+            color: white;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+            margin-bottom: 3rem;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 15px;
+            padding: 2rem;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            text-align: center;
+            transition: transform 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 4px;
+            height: 100%;
+        }
+
+        .stat-card.today::before { background: var(--primary-color); }
+        .stat-card.week::before { background: var(--success-color); }
+        .stat-card.month::before { background: var(--warning-color); }
+        .stat-card.overtime::before { background: var(--danger-color); }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .stat-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            opacity: 0.8;
+        }
+
+        .stat-icon.today { color: var(--primary-color); }
+        .stat-icon.week { color: var(--success-color); }
+        .stat-icon.month { color: var(--warning-color); }
+        .stat-icon.overtime { color: var(--danger-color); }
+
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--dark-color);
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-label {
+            color: var(--secondary-color);
+            font-weight: 500;
+        }
+
+        .attendance-history {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            overflow: hidden;
+            margin-bottom: 3rem;
+        }
+
+        .history-header {
+            background: linear-gradient(45deg, var(--primary-color), #3b82f6);
+            color: white;
+            padding: 1.5rem 2rem;
+        }
+
+        .history-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin: 0;
+        }
+
+        .history-filters {
+            padding: 1.5rem 2rem;
+            background: #f8fafc;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .filter-group {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .form-select, .form-control {
+            border-radius: 10px;
+            border: 2px solid #e2e8f0;
+        }
+
+        .form-select:focus, .form-control:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 0.2rem rgba(37, 99, 235, 0.25);
+        }
+
+        .history-content {
+            padding: 2rem;
+        }
+
+        .table {
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .table thead th {
+            background: var(--light-color);
+            border: none;
+            font-weight: 600;
+            color: var(--dark-color);
+            padding: 1rem;
+        }
+
+        .table tbody td {
+            padding: 1rem;
+            border-bottom: 1px solid #e2e8f0;
+            vertical-align: middle;
+        }
+
+        .table tbody tr:hover {
+            background: #f8fafc;
+        }
+
+        .time-badge {
+            background: var(--light-color);
+            color: var(--dark-color);
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-weight: 500;
+            font-family: 'Courier New', monospace;
+        }
+
+        .duration-badge {
+            background: linear-gradient(45deg, var(--success-color), #10b981);
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-weight: 500;
+        }
+
+        .status-indicator {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            display: inline-block;
+            margin-left: 0.5rem;
+        }
+
+        .status-indicator.present { background: var(--success-color); }
+        .status-indicator.absent { background: var(--danger-color); }
+        .status-indicator.late { background: var(--warning-color); }
+
+        .charts-section {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 2rem;
+            margin-bottom: 3rem;
+        }
+
+        .chart-card {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .chart-header {
+            background: linear-gradient(45deg, var(--secondary-color), #64748b);
+            color: white;
+            padding: 1.5rem 2rem;
+        }
+
+        .chart-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin: 0;
+        }
+
+        .chart-body {
+            padding: 2rem;
+        }
+
+        .no-data {
+            text-align: center;
+            padding: 3rem;
+            color: var(--secondary-color);
+        }
+
+        .no-data i {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+            opacity: 0.5;
+        }
+
+        @media (max-width: 768px) {
+            .header-title {
+                font-size: 2rem;
+            }
+            
+            .current-time {
+                font-size: 2.5rem;
+            }
+            
+            .attendance-buttons {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .btn-attendance {
+                width: 100%;
+                max-width: 300px;
+            }
+            
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .charts-section {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container-fluid">
+        <!-- Main Header -->
+        <div class="main-header">
+            <a href="dashboard.html" class="back-btn">
+                <i class="fas fa-arrow-right"></i> العودة
+            </a>
+            <div class="header-content">
+                <h1 class="header-title">
+                    <i class="fas fa-clock"></i> نظام تسجيل الدوام
+                </h1>
+                <p class="header-subtitle">إدارة أوقات الحضور والانصراف بدقة واحترافية</p>
+            </div>
+        </div>
+
+        <!-- Content Area -->
+        <div class="content-area">
+            <div class="container">
+                <!-- Attendance Clock -->
+                <div class="attendance-clock">
+                    <div class="current-time" id="currentTime">00:00:00</div>
+                    <div class="current-date" id="currentDate">جاري التحميل...</div>
+                    
+                    <div class="status-badge" id="statusBadge">
+                        <i class="fas fa-clock"></i> لم يتم تسجيل الدخول
+                    </div>
+                    
+                    <div class="attendance-buttons">
+                        <button class="btn btn-attendance btn-clock-in" id="clockInBtn" onclick="clockIn()">
+                            <i class="fas fa-sign-in-alt"></i> تسجيل الدخول
+                        </button>
+                        <button class="btn btn-attendance btn-break" id="breakBtn" onclick="toggleBreak()" disabled>
+                            <i class="fas fa-pause"></i> استراحة
+                        </button>
+                        <button class="btn btn-attendance btn-clock-out" id="clockOutBtn" onclick="clockOut()" disabled>
+                            <i class="fas fa-sign-out-alt"></i> تسجيل الخروج
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Statistics -->
+                <div class="stats-grid">
+                    <div class="stat-card today">
+                        <div class="stat-icon today">
+                            <i class="fas fa-calendar-day"></i>
+                        </div>
+                        <div class="stat-number" id="todayHours">0:00</div>
+                        <div class="stat-label">ساعات اليوم</div>
+                    </div>
+                    
+                    <div class="stat-card week">
+                        <div class="stat-icon week">
+                            <i class="fas fa-calendar-week"></i>
+                        </div>
+                        <div class="stat-number" id="weekHours">0:00</div>
+                        <div class="stat-label">ساعات الأسبوع</div>
+                    </div>
+                    
+                    <div class="stat-card month">
+                        <div class="stat-icon month">
+                            <i class="fas fa-calendar-alt"></i>
+                        </div>
+                        <div class="stat-number" id="monthHours">0:00</div>
+                        <div class="stat-label">ساعات الشهر</div>
+                    </div>
+                    
+                    <div class="stat-card overtime">
+                        <div class="stat-icon overtime">
+                            <i class="fas fa-clock"></i>
+                        </div>
+                        <div class="stat-number" id="overtimeHours">0:00</div>
+                        <div class="stat-label">ساعات إضافية</div>
+                    </div>
+                </div>
+
+                <!-- Charts Section -->
+                <div class="charts-section">
+                    <div class="chart-card">
+                        <div class="chart-header">
+                            <h3 class="chart-title">
+                                <i class="fas fa-chart-line"></i> الحضور الأسبوعي
+                            </h3>
+                        </div>
+                        <div class="chart-body">
+                            <canvas id="weeklyChart" height="300"></canvas>
+                        </div>
+                    </div>
+                    
+                    <div class="chart-card">
+                        <div class="chart-header">
+                            <h3 class="chart-title">
+                                <i class="fas fa-chart-pie"></i> توزيع أوقات العمل
+                            </h3>
+                        </div>
+                        <div class="chart-body">
+                            <canvas id="distributionChart" height="300"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Attendance History -->
+                <div class="attendance-history">
+                    <div class="history-header">
+                        <h3 class="history-title">
+                            <i class="fas fa-history"></i> سجل الحضور
+                        </h3>
+                    </div>
+                    
+                    <div class="history-filters">
+                        <div class="filter-group">
+                            <label class="form-label">الفترة:</label>
+                            <select class="form-select" id="periodFilter" onchange="filterAttendance()">
+                                <option value="week">الأسبوع الحالي</option>
+                                <option value="month">الشهر الحالي</option>
+                                <option value="3months">آخر 3 أشهر</option>
+                                <option value="year">السنة الحالية</option>
+                            </select>
+                            
+                            <label class="form-label">من:</label>
+                            <input type="date" class="form-control" id="startDate" onchange="filterAttendance()">
+                            
+                            <label class="form-label">إلى:</label>
+                            <input type="date" class="form-control" id="endDate" onchange="filterAttendance()">
+                        </div>
+                    </div>
+                    
+                    <div class="history-content">
+                        <div class="table-responsive">
+                            <table class="table">
+                                <thead>
+                                    <tr>
+                                        <th>التاريخ</th>
+                                        <th>وقت الدخول</th>
+                                        <th>وقت الخروج</th>
+                                        <th>إجمالي الساعات</th>
+                                        <th>الاستراحات</th>
+                                        <th>الحالة</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="attendanceTableBody">
+                                    <!-- سيتم ملؤها ديناميكياً -->
+                                </tbody>
+                            </table>
+                        </div>
+                        
+                        <div class="no-data" id="noDataMessage" style="display: none;">
+                            <i class="fas fa-calendar-times"></i>
+                            <h4>لا توجد بيانات</h4>
+                            <p>لم يتم العثور على سجلات حضور للفترة المحددة</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Firebase SDK -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+        import { getAuth } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+        import { getFirestore, collection, addDoc, getDocs, doc, setDoc, updateDoc, query, where, orderBy, limit, startAt, endAt } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+        // Firebase configuration
+        const firebaseConfig = {
+            apiKey: "AIzaSyDLMLtcedM116Iqh5-WiY72DKkdDGAp0ds",
+            authDomain: "zela-general-administrat-f01c8.firebaseapp.com",
+            databaseURL: "https://zela-general-administrat-f01c8-default-rtdb.firebaseio.com",
+            projectId: "zela-general-administrat-f01c8",
+            storageBucket: "zela-general-administrat-f01c8.firebasestorage.app",
+            messagingSenderId: "321074494055",
+            appId: "1:321074494055:web:bc5fa016d5f701f2d7f2c2",
+            measurementId: "G-LXFKKER5R6"
+        };
+
+        // Initialize Firebase
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        // Make Firebase available globally
+        window.auth = auth;
+        window.db = db;
+        window.collection = collection;
+        window.addDoc = addDoc;
+        window.getDocs = getDocs;
+        window.doc = doc;
+        window.setDoc = setDoc;
+        window.updateDoc = updateDoc;
+        window.query = query;
+        window.where = where;
+        window.orderBy = orderBy;
+        window.limit = limit;
+        window.startAt = startAt;
+        window.endAt = endAt;
+    </script>
+
+    <script>
+        let currentUser = null;
+        let selectedLocation = null;
+        let attendanceState = {
+            isWorking: false,
+            onBreak: false,
+            clockInTime: null,
+            breakStartTime: null,
+            totalBreakTime: 0,
+            currentAttendanceId: null
+        };
+
+        // تحميل بيانات المستخدم
+        function loadUserData() {
+            const userData = JSON.parse(localStorage.getItem('currentUser') || '{}');
+            selectedLocation = localStorage.getItem('selectedLocation') || 'general';
+            
+            if (!userData.uid) {
+                window.location.href = 'login.html';
+                return;
+            }
+            
+            currentUser = userData;
+            
+            // تحميل البيانات
+            loadTodayAttendance();
+            loadAttendanceStats();
+            loadAttendanceHistory();
+            setupDateFilters();
+        }
+
+        // تحديث الوقت والتاريخ
+        function updateDateTime() {
+            const now = new Date();
+            
+            const timeString = now.toLocaleTimeString('ar-EG', {
+                hour12: false,
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit'
+            });
+            
+            const dateString = now.toLocaleDateString('ar-EG', {
+                weekday: 'long',
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric'
+            });
+            
+            document.getElementById('currentTime').textContent = timeString;
+            document.getElementById('currentDate').textContent = dateString;
+        }
+
+        // تحميل حضور اليوم
+        async function loadTodayAttendance() {
+            try {
+                const today = new Date();
+                today.setHours(0, 0, 0, 0);
+                const tomorrow = new Date(today);
+                tomorrow.setDate(tomorrow.getDate() + 1);
+                
+                const attendanceQuery = window.query(
+                    window.collection(window.db, 'attendance'),
+                    window.where('userId', '==', currentUser.uid),
+                    window.where('date', '>=', today),
+                    window.where('date', '<', tomorrow),
+                    window.limit(1)
+                );
+                
+                const snapshot = await window.getDocs(attendanceQuery);
+                
+                if (!snapshot.empty) {
+                    const doc = snapshot.docs[0];
+                    const attendanceData = doc.data();
+                    attendanceState.currentAttendanceId = doc.id;
+                    updateAttendanceUI(attendanceData);
+                } else {
+                    updateAttendanceUI(null);
+                }
+                
+            } catch (error) {
+                console.error('خطأ في تحميل بيانات الحضور:', error);
+                showAlert('خطأ في تحميل بيانات الحضور', 'danger');
+            }
+        }
+
+        // تحديث واجهة الحضور
+        function updateAttendanceUI(attendanceData) {
+            const clockInBtn = document.getElementById('clockInBtn');
+            const clockOutBtn = document.getElementById('clockOutBtn');
+            const breakBtn = document.getElementById('breakBtn');
+            const statusBadge = document.getElementById('statusBadge');
+            
+            if (attendanceData) {
+                if (attendanceData.clockInTime && !attendanceData.clockOutTime) {
+                    // مسجل الدخول
+                    attendanceState.isWorking = true;
+                    attendanceState.clockInTime = attendanceData.clockInTime;
+                    attendanceState.onBreak = attendanceData.onBreak || false;
+                    attendanceState.totalBreakTime = attendanceData.totalBreakTime || 0;
+                    
+                    clockInBtn.disabled = true;
+                    clockOutBtn.disabled = false;
+                    breakBtn.disabled = false;
+                    
+                    if (attendanceState.onBreak) {
+                        statusBadge.innerHTML = '<i class="fas fa-pause"></i> في استراحة';
+                        statusBadge.className = 'status-badge not-clocked';
+                        breakBtn.innerHTML = '<i class="fas fa-play"></i> إنهاء الاستراحة';
+                    } else {
+                        statusBadge.innerHTML = '<i class="fas fa-check-circle"></i> مسجل الحضور';
+                        statusBadge.className = 'status-badge clocked-in';
+                        breakBtn.innerHTML = '<i class="fas fa-pause"></i> استراحة';
+                    }
+                    
+                } else if (attendanceData.clockInTime && attendanceData.clockOutTime) {
+                    // مكتمل لليوم
+                    attendanceState.isWorking = false;
+                    
+                    clockInBtn.disabled = true;
+                    clockOutBtn.disabled = true;
+                    breakBtn.disabled = true;
+                    
+                    statusBadge.innerHTML = '<i class="fas fa-check-double"></i> تم إكمال العمل';
+                    statusBadge.className = 'status-badge completed';
+                }
+            } else {
+                // لم يسجل الدخول
+                attendanceState.isWorking = false;
+                
+                clockInBtn.disabled = false;
+                clockOutBtn.disabled = true;
+                breakBtn.disabled = true;
+                
+                statusBadge.innerHTML = '<i class="fas fa-clock"></i> لم يتم تسجيل الدخول';
+                statusBadge.className = 'status-badge not-clocked';
+            }
+        }
+
+        // تسجيل الدخول
+        async function clockIn() {
+            try {
+                const now = new Date();
+                const today = new Date();
+                today.setHours(0, 0, 0, 0);
+                
+                const attendanceData = {
+                    userId: currentUser.uid,
+                    userName: currentUser.name,
+                    location: selectedLocation,
+                    date: today,
+                    clockInTime: now,
+                    clockOutTime: null,
+                    onBreak: false,
+                    breakStartTime: null,
+                    totalBreakTime: 0,
+                    breaks: [],
+                    status: 'active',
+                    createdAt: now
+                };
+                
+                const docRef = await window.addDoc(window.collection(window.db, 'attendance'), attendanceData);
+                attendanceState.currentAttendanceId = docRef.id;
+                
+                showAlert('تم تسجيل الدخول بنجاح', 'success');
+                loadTodayAttendance();
+                loadAttendanceStats();
+                
+            } catch (error) {
+                console.error('خطأ في تسجيل الدخول:', error);
+                showAlert('حدث خطأ في تسجيل الدخول', 'danger');
+            }
+        }
+
+        // تسجيل الخروج
+        async function clockOut() {
+            try {
+                if (!attendanceState.currentAttendanceId) {
+                    showAlert('لم يتم العثور على سجل الحضور', 'warning');
+                    return;
+                }
+                
+                const now = new Date();
+                
+                // إنهاء الاستراحة إذا كان في استراحة
+                if (attendanceState.onBreak) {
+                    await endBreak();
+                }
+                
+                const docRef = window.doc(window.db, 'attendance', attendanceState.currentAttendanceId);
+                await window.updateDoc(docRef, {
+                    clockOutTime: now,
+                    status: 'completed',
+                    updatedAt: now
+                });
+                
+                showAlert('تم تسجيل الخروج بنجاح', 'success');
+                loadTodayAttendance();
+                loadAttendanceStats();
+                loadAttendanceHistory();
+                
+            } catch (error) {
+                console.error('خطأ في تسجيل الخروج:', error);
+                showAlert('حدث خطأ في تسجيل الخروج', 'danger');
+            }
+        }
+
+        // تبديل الاستراحة
+        async function toggleBreak() {
+            if (attendanceState.onBreak) {
+                await endBreak();
+            } else {
+                await startBreak();
+            }
+        }
+
+        // بدء الاستراحة
+        async function startBreak() {
+            try {
+                if (!attendanceState.currentAttendanceId) {
+                    showAlert('يجب تسجيل الدخول أولاً', 'warning');
+                    return;
+                }
+                
+                const now = new Date();
+                
+                const docRef = window.doc(window.db, 'attendance', attendanceState.currentAttendanceId);
+                await window.updateDoc(docRef, {
+                    onBreak: true,
+                    breakStartTime: now,
+                    updatedAt: now
+                });
+                
+                attendanceState.onBreak = true;
+                attendanceState.breakStartTime = now;
+                
+                updateBreakUI();
+                showAlert('تم بدء الاستراحة', 'info');
+                
+            } catch (error) {
+                console.error('خطأ في بدء الاستراحة:', error);
+                showAlert('حدث خطأ في بدء الاستراحة', 'danger');
+            }
+        }
+
+        // إنهاء الاستراحة
+        async function endBreak() {
+            try {
+                if (!attendanceState.currentAttendanceId || !attendanceState.onBreak) {
+                    return;
+                }
+                
+                const now = new Date();
+                const breakDuration = now - attendanceState.breakStartTime;
+                const newTotalBreakTime = attendanceState.totalBreakTime + breakDuration;
+                
+                const docRef = window.doc(window.db, 'attendance', attendanceState.currentAttendanceId);
+                
+                // الحصول على البيانات الحالية لإضافة الاستراحة للقائمة
+                const docSnapshot = await window.getDoc(docRef);
+                const currentData = docSnapshot.data();
+                const breaks = currentData.breaks || [];
+                
+                breaks.push({
+                    startTime: attendanceState.breakStartTime,
+                    endTime: now,
+                    duration: breakDuration
+                });
+                
+                await window.updateDoc(docRef, {
+                    onBreak: false,
+                    breakStartTime: null,
+                    totalBreakTime: newTotalBreakTime,
+                    breaks: breaks,
+                    updatedAt: now
+                });
+                
+                attendanceState.onBreak = false;
+                attendanceState.breakStartTime = null;
+                attendanceState.totalBreakTime = newTotalBreakTime;
+                
+                updateBreakUI();
+                showAlert('تم إنهاء الاستراحة', 'info');
+                
+            } catch (error) {
+                console.error('خطأ في إنهاء الاستراحة:', error);
+                showAlert('حدث خطأ في إنهاء الاستراحة', 'danger');
+            }
+        }
+
+        // تحديث واجهة الاستراحة
+        function updateBreakUI() {
+            const breakBtn = document.getElementById('breakBtn');
+            const statusBadge = document.getElementById('statusBadge');
+            
+            if (attendanceState.onBreak) {
+                breakBtn.innerHTML = '<i class="fas fa-play"></i> إنهاء الاستراحة';
+                statusBadge.innerHTML = '<i class="fas fa-pause"></i> في استراحة';
+                statusBadge.className = 'status-badge not-clocked';
+            } else {
+                breakBtn.innerHTML = '<i class="fas fa-pause"></i> استراحة';
+                statusBadge.innerHTML = '<i class="fas fa-check-circle"></i> مسجل الحضور';
+                statusBadge.className = 'status-badge clocked-in';
+            }
+        }
+
+        // تحميل إحصائيات الحضور
+        async function loadAttendanceStats() {
+            try {
+                const now = new Date();
+                
+                // إحصائيات اليوم
+                await loadTodayStats();
+                
+                // إحصائيات الأسبوع
+                await loadWeekStats();
+                
+                // إحصائيات الشهر
+                await loadMonthStats();
+                
+                // رسم المخططات
+                drawWeeklyChart();
+                drawDistributionChart();
+                
+            } catch (error) {
+                console.error('خطأ في تحميل الإحصائيات:', error);
+            }
+        }
+
+        // إحصائيات اليوم
+        async function loadTodayStats() {
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+            const tomorrow = new Date(today);
+            tomorrow.setDate(tomorrow.getDate() + 1);
+            
+            const query = window.query(
+                window.collection(window.db, 'attendance'),
+                window.where('userId', '==', currentUser.uid),
+                window.where('date', '>=', today),
+                window.where('date', '<', tomorrow)
+            );
+            
+            const snapshot = await window.getDocs(query);
+            let todayHours = 0;
+            
+            if (!snapshot.empty) {
+                const attendanceData = snapshot.docs[0].data();
+                if (attendanceData.clockInTime && attendanceData.clockOutTime) {
+                    const clockIn = attendanceData.clockInTime.toDate();
+                    const clockOut = attendanceData.clockOutTime.toDate();
+                    const workTime = clockOut - clockIn - (attendanceData.totalBreakTime || 0);
+                    todayHours = workTime / (1000 * 60 * 60); // تحويل إلى ساعات
+                } else if (attendanceData.clockInTime) {
+                    const clockIn = attendanceData.clockInTime.toDate();
+                    const now = new Date();
+                    const workTime = now - clockIn - (attendanceData.totalBreakTime || 0);
+                    todayHours = workTime / (1000 * 60 * 60);
+                }
+            }
+            
+            document.getElementById('todayHours').textContent = formatHours(todayHours);
+        }
+
+        // إحصائيات الأسبوع
+        async function loadWeekStats() {
+            const now = new Date();
+            const weekStart = new Date(now);
+            weekStart.setDate(now.getDate() - now.getDay());
+            weekStart.setHours(0, 0, 0, 0);
+            
+            const query = window.query(
+                window.collection(window.db, 'attendance'),
+                window.where('userId', '==', currentUser.uid),
+                window.where('date', '>=', weekStart)
+            );
+            
+            const snapshot = await window.getDocs(query);
+            let weekHours = 0;
+            
+            snapshot.forEach(doc => {
+                const data = doc.data();
+                if (data.clockInTime && data.clockOutTime) {
+                    const clockIn = data.clockInTime.toDate();
+                    const clockOut = data.clockOutTime.toDate();
+                    const workTime = clockOut - clockIn - (data.totalBreakTime || 0);
+                    weekHours += workTime / (1000 * 60 * 60);
+                }
+            });
+            
+            document.getElementById('weekHours').textContent = formatHours(weekHours);
+        }
+
+        // إحصائيات الشهر
+        async function loadMonthStats() {
+            const now = new Date();
+            const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
+            
+            const query = window.query(
+                window.collection(window.db, 'attendance'),
+                window.where('userId', '==', currentUser.uid),
+                window.where('date', '>=', monthStart)
+            );
+            
+            const snapshot = await window.getDocs(query);
+            let monthHours = 0;
+            let overtimeHours = 0;
+            
+            snapshot.forEach(doc => {
+                const data = doc.data();
+                if (data.clockInTime && data.clockOutTime) {
+                    const clockIn = data.clockInTime.toDate();
+                    const clockOut = data.clockOutTime.toDate();
+                    const workTime = clockOut - clockIn - (data.totalBreakTime || 0);
+                    const dailyHours = workTime / (1000 * 60 * 60);
+                    
+                    monthHours += dailyHours;
+                    
+                    // حساب الساعات الإضافية (أكثر من 8 ساعات في اليوم)
+                    if (dailyHours > 8) {
+                        overtimeHours += dailyHours - 8;
+                    }
+                }
+            });
+            
+            document.getElementById('monthHours').textContent = formatHours(monthHours);
+            document.getElementById('overtimeHours').textContent = formatHours(overtimeHours);
+        }
+
+        // تنسيق الساعات
+        function formatHours(hours) {
+            const h = Math.floor(hours);
+            const m = Math.floor((hours - h) * 60);
+            return `${h}:${m.toString().padStart(2, '0')}`;
+        }
+
+        // رسم مخطط الحضور الأسبوعي
+        async function drawWeeklyChart() {
+            const ctx = document.getElementById('weeklyChart').getContext('2d');
+            
+            // بيانات وهمية للعرض
+            const data = {
+                labels: ['السبت', 'الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة'],
+                datasets: [{
+                    label: 'ساعات العمل',
+                    data: [8, 7.5, 8.2, 8, 7.8, 8.5, 0],
+                    backgroundColor: 'rgba(37, 99, 235, 0.2)',
+                    borderColor: 'rgba(37, 99, 235, 1)',
+                    borderWidth: 2,
+                    fill: true
+                }]
+            };
+            
+            new Chart(ctx, {
+                type: 'line',
+                data: data,
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 10
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            labels: {
+                                font: {
+                                    family: 'Noto Sans Arabic'
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // رسم مخطط توزيع أوقات العمل
+        function drawDistributionChart() {
+            const ctx = document.getElementById('distributionChart').getContext('2d');
+            
+            const data = {
+                labels: ['وقت العمل', 'الاستراحات', 'الوقت الإضافي'],
+                datasets: [{
+                    data: [75, 15, 10],
+                    backgroundColor: [
+                        '#059669',
+                        '#d97706',
+                        '#dc2626'
+                    ],
+                    borderWidth: 0
+                }]
+            };
+            
+            new Chart(ctx, {
+                type: 'doughnut',
+                data: data,
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                font: {
+                                    family: 'Noto Sans Arabic'
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // تحميل سجل الحضور
+        async function loadAttendanceHistory() {
+            try {
+                const query = window.query(
+                    window.collection(window.db, 'attendance'),
+                    window.where('userId', '==', currentUser.uid),
+                    window.orderBy('date', 'desc'),
+                    window.limit(30)
+                );
+                
+                const snapshot = await window.getDocs(query);
+                const attendanceRecords = [];
+                
+                snapshot.forEach(doc => {
+                    attendanceRecords.push({ id: doc.id, ...doc.data() });
+                });
+                
+                displayAttendanceHistory(attendanceRecords);
+                
+            } catch (error) {
+                console.error('خطأ في تحميل سجل الحضور:', error);
+            }
+        }
+
+        // عرض سجل الحضور
+        function displayAttendanceHistory(records) {
+            const tbody = document.getElementById('attendanceTableBody');
+            const noDataMessage = document.getElementById('noDataMessage');
+            
+            if (records.length === 0) {
+                tbody.innerHTML = '';
+                noDataMessage.style.display = 'block';
+                return;
+            }
+            
+            noDataMessage.style.display = 'none';
+            tbody.innerHTML = '';
+            
+            records.forEach(record => {
+                const row = document.createElement('tr');
+                
+                const date = record.date.toDate().toLocaleDateString('ar-EG');
+                const clockIn = record.clockInTime ? record.clockInTime.toDate().toLocaleTimeString('ar-EG', {hour: '2-digit', minute: '2-digit'}) : '-';
+                const clockOut = record.clockOutTime ? record.clockOutTime.toDate().toLocaleTimeString('ar-EG', {hour: '2-digit', minute: '2-digit'}) : '-';
+                
+                let totalHours = '-';
+                let status = 'غير مكتمل';
+                let statusClass = 'late';
+                
+                if (record.clockInTime && record.clockOutTime) {
+                    const workTime = record.clockOutTime.toDate() - record.clockInTime.toDate() - (record.totalBreakTime || 0);
+                    totalHours = formatHours(workTime / (1000 * 60 * 60));
+                    status = 'حاضر';
+                    statusClass = 'present';
+                }
+                
+                const breakTime = record.totalBreakTime ? formatHours(record.totalBreakTime / (1000 * 60 * 60)) : '0:00';
+                
+                row.innerHTML = `
+                    <td>${date}</td>
+                    <td><span class="time-badge">${clockIn}</span></td>
+                    <td><span class="time-badge">${clockOut}</span></td>
+                    <td><span class="duration-badge">${totalHours}</span></td>
+                    <td><span class="time-badge">${breakTime}</span></td>
+                    <td>
+                        <span class="status-indicator ${statusClass}"></span>
+                        ${status}
+                    </td>
+                `;
+                
+                tbody.appendChild(row);
+            });
+        }
+
+        // إعداد مرشحات التاريخ
+        function setupDateFilters() {
+            const today = new Date();
+            const startDate = document.getElementById('startDate');
+            const endDate = document.getElementById('endDate');
+            
+            // تعيين التاريخ الحالي
+            endDate.value = today.toISOString().split('T')[0];
+            
+            // تعيين بداية الأسبوع
+            const weekStart = new Date(today);
+            weekStart.setDate(today.getDate() - today.getDay());
+            startDate.value = weekStart.toISOString().split('T')[0];
+        }
+
+        // تصفية الحضور
+        async function filterAttendance() {
+            const period = document.getElementById('periodFilter').value;
+            const startDate = document.getElementById('startDate').value;
+            const endDate = document.getElementById('endDate').value;
+            
+            let queryConstraints = [
+                window.where('userId', '==', currentUser.uid),
+                window.orderBy('date', 'desc')
+            ];
+            
+            if (startDate && endDate) {
+                const start = new Date(startDate);
+                const end = new Date(endDate);
+                end.setHours(23, 59, 59, 999);
+                
+                queryConstraints.push(window.where('date', '>=', start));
+                queryConstraints.push(window.where('date', '<=', end));
+            } else {
+                // استخدام الفترة المحددة
+                const now = new Date();
+                let filterStart;
+                
+                switch (period) {
+                    case 'week':
+                        filterStart = new Date(now);
+                        filterStart.setDate(now.getDate() - 7);
+                        break;
+                    case 'month':
+                        filterStart = new Date(now.getFullYear(), now.getMonth(), 1);
+                        break;
+                    case '3months':
+                        filterStart = new Date(now);
+                        filterStart.setMonth(now.getMonth() - 3);
+                        break;
+                    case 'year':
+                        filterStart = new Date(now.getFullYear(), 0, 1);
+                        break;
+                    default:
+                        filterStart = new Date(now);
+                        filterStart.setDate(now.getDate() - 7);
+                }
+                
+                queryConstraints.push(window.where('date', '>=', filterStart));
+            }
+            
+            try {
+                const query = window.query(
+                    window.collection(window.db, 'attendance'),
+                    ...queryConstraints
+                );
+                
+                const snapshot = await window.getDocs(query);
+                const records = [];
+                
+                snapshot.forEach(doc => {
+                    records.push({ id: doc.id, ...doc.data() });
+                });
+                
+                displayAttendanceHistory(records);
+                
+            } catch (error) {
+                console.error('خطأ في تصفية البيانات:', error);
+                showAlert('حدث خطأ في تصفية البيانات', 'danger');
+            }
+        }
+
+        // عرض رسالة
+        function showAlert(message, type = 'info') {
+            const alertDiv = document.createElement('div');
+            alertDiv.className = `alert alert-${type} alert-dismissible fade show position-fixed`;
+            alertDiv.style.cssText = 'top: 20px; left: 20px; z-index: 9999; min-width: 300px;';
+            alertDiv.innerHTML = `
+                ${message}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            `;
+            
+            document.body.appendChild(alertDiv);
+            
+            setTimeout(() => {
+                alertDiv.remove();
+            }, 5000);
+        }
+
+        // تحميل الصفحة
+        document.addEventListener('DOMContentLoaded', function() {
+            loadUserData();
+            
+            // تحديث الوقت كل ثانية
+            updateDateTime();
+            setInterval(updateDateTime, 1000);
+        });
+
+        // جعل الدوال متاحة عالمياً
+        window.clockIn = clockIn;
+        window.clockOut = clockOut;
+        window.toggleBreak = toggleBreak;
+        window.filterAttendance = filterAttendance;
+    </script>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

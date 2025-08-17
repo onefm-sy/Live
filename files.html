@@ -1,0 +1,1099 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>إدارة الملفات - نظام إدارة المشاريع والدوام</title>
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <!-- Google Fonts - Arabic -->
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --primary-color: #2563eb;
+            --secondary-color: #64748b;
+            --success-color: #059669;
+            --warning-color: #d97706;
+            --danger-color: #dc2626;
+            --dark-color: #1e293b;
+            --light-color: #f8fafc;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Noto Sans Arabic', sans-serif;
+            background: #f8fafc;
+            direction: rtl;
+            min-height: 100vh;
+        }
+
+        .main-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 2rem 0;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .main-header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.1);
+            z-index: 1;
+        }
+
+        .header-content {
+            position: relative;
+            z-index: 2;
+        }
+
+        .back-btn {
+            position: absolute;
+            top: 2rem;
+            right: 2rem;
+            background: rgba(255,255,255,0.2);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            padding: 0.5rem 1rem;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            z-index: 3;
+        }
+
+        .back-btn:hover {
+            background: rgba(255,255,255,0.3);
+            color: white;
+        }
+
+        .header-title {
+            font-size: 3rem;
+            font-weight: 700;
+            text-align: center;
+            margin-bottom: 1rem;
+        }
+
+        .header-subtitle {
+            font-size: 1.3rem;
+            text-align: center;
+            opacity: 0.9;
+        }
+
+        .content-area {
+            padding: 3rem 0;
+        }
+
+        .upload-zone {
+            background: white;
+            border: 3px dashed #e2e8f0;
+            border-radius: 20px;
+            padding: 3rem;
+            text-align: center;
+            margin-bottom: 3rem;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .upload-zone:hover,
+        .upload-zone.dragover {
+            border-color: var(--primary-color);
+            background: rgba(37, 99, 235, 0.05);
+        }
+
+        .upload-icon {
+            font-size: 4rem;
+            color: var(--primary-color);
+            margin-bottom: 1.5rem;
+        }
+
+        .upload-title {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--dark-color);
+            margin-bottom: 1rem;
+        }
+
+        .upload-subtitle {
+            color: var(--secondary-color);
+            font-size: 1.1rem;
+            margin-bottom: 2rem;
+        }
+
+        .upload-btn {
+            background: linear-gradient(45deg, var(--primary-color), #3b82f6);
+            color: white;
+            border: none;
+            border-radius: 15px;
+            padding: 1rem 2rem;
+            font-size: 1.1rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .upload-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(37, 99, 235, 0.3);
+            color: white;
+        }
+
+        .file-input {
+            display: none;
+        }
+
+        .upload-progress {
+            display: none;
+            margin-top: 2rem;
+        }
+
+        .progress {
+            height: 12px;
+            border-radius: 10px;
+            background: #e2e8f0;
+        }
+
+        .progress-bar {
+            border-radius: 10px;
+            background: linear-gradient(45deg, var(--success-color), #10b981);
+        }
+
+        .files-toolbar {
+            background: white;
+            border-radius: 15px;
+            padding: 1.5rem;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            margin-bottom: 2rem;
+            display: flex;
+            justify-content: between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .toolbar-left {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .toolbar-right {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        .view-toggle {
+            display: flex;
+            background: #f1f5f9;
+            border-radius: 10px;
+            padding: 0.25rem;
+        }
+
+        .view-toggle button {
+            background: none;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            color: var(--secondary-color);
+            transition: all 0.3s ease;
+        }
+
+        .view-toggle button.active {
+            background: white;
+            color: var(--primary-color);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .files-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 3rem;
+        }
+
+        .files-list {
+            display: none;
+        }
+
+        .file-card {
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .file-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+        }
+
+        .file-preview {
+            height: 200px;
+            background: linear-gradient(135deg, #f1f5f9, #e2e8f0);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        .file-icon {
+            font-size: 4rem;
+            color: var(--primary-color);
+        }
+
+        .file-type-badge {
+            position: absolute;
+            top: 1rem;
+            left: 1rem;
+            background: rgba(37, 99, 235, 0.9);
+            color: white;
+            padding: 0.25rem 0.75rem;
+            border-radius: 15px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .file-info {
+            padding: 1.5rem;
+        }
+
+        .file-name {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--dark-color);
+            margin-bottom: 0.5rem;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .file-meta {
+            display: flex;
+            justify-content: between;
+            align-items: center;
+            margin-bottom: 1rem;
+            font-size: 0.9rem;
+            color: var(--secondary-color);
+        }
+
+        .file-size {
+            font-weight: 500;
+        }
+
+        .file-date {
+            font-size: 0.85rem;
+        }
+
+        .file-actions {
+            display: flex;
+            gap: 0.5rem;
+            justify-content: flex-end;
+        }
+
+        .btn-sm {
+            padding: 0.5rem 1rem;
+            font-size: 0.85rem;
+            border-radius: 8px;
+        }
+
+        .btn-outline-primary {
+            border: 1px solid var(--primary-color);
+            color: var(--primary-color);
+        }
+
+        .btn-outline-primary:hover {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        .btn-outline-success {
+            border: 1px solid var(--success-color);
+            color: var(--success-color);
+        }
+
+        .btn-outline-success:hover {
+            background: var(--success-color);
+            color: white;
+        }
+
+        .btn-outline-danger {
+            border: 1px solid var(--danger-color);
+            color: var(--danger-color);
+        }
+
+        .btn-outline-danger:hover {
+            background: var(--danger-color);
+            color: white;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 4rem 2rem;
+            color: var(--secondary-color);
+        }
+
+        .empty-state i {
+            font-size: 4rem;
+            margin-bottom: 1.5rem;
+            opacity: 0.5;
+        }
+
+        .empty-state h3 {
+            margin-bottom: 1rem;
+            color: var(--dark-color);
+        }
+
+        .form-control, .form-select {
+            border-radius: 10px;
+            border: 2px solid #e2e8f0;
+            padding: 0.75rem 1rem;
+        }
+
+        .form-control:focus, .form-select:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 0.2rem rgba(37, 99, 235, 0.25);
+        }
+
+        .file-type-filter {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .type-badge {
+            background: #f1f5f9;
+            color: var(--secondary-color);
+            border: 1px solid #e2e8f0;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .type-badge:hover,
+        .type-badge.active {
+            background: var(--primary-color);
+            color: white;
+            border-color: var(--primary-color);
+        }
+
+        @media (max-width: 768px) {
+            .header-title {
+                font-size: 2rem;
+            }
+            
+            .files-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .files-toolbar {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .toolbar-left,
+            .toolbar-right {
+                justify-content: center;
+            }
+            
+            .upload-zone {
+                padding: 2rem 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container-fluid">
+        <!-- Main Header -->
+        <div class="main-header">
+            <a href="dashboard.html" class="back-btn">
+                <i class="fas fa-arrow-right"></i> العودة
+            </a>
+            <div class="header-content">
+                <h1 class="header-title">
+                    <i class="fas fa-folder-open"></i> إدارة الملفات
+                </h1>
+                <p class="header-subtitle">رفع وإدارة ملفات المشاريع والمستندات بأمان</p>
+            </div>
+        </div>
+
+        <!-- Content Area -->
+        <div class="content-area">
+            <div class="container">
+                <!-- Upload Zone -->
+                <div class="upload-zone" id="uploadZone" onclick="document.getElementById('fileInput').click()">
+                    <div class="upload-icon">
+                        <i class="fas fa-cloud-upload-alt"></i>
+                    </div>
+                    <h2 class="upload-title">رفع ملفات جديدة</h2>
+                    <p class="upload-subtitle">اسحب وأفلت الملفات هنا أو انقر للاختيار</p>
+                    <button class="upload-btn">
+                        <i class="fas fa-plus"></i> اختيار الملفات
+                    </button>
+                    
+                    <input type="file" id="fileInput" class="file-input" multiple accept="*/*">
+                    
+                    <div class="upload-progress" id="uploadProgress">
+                        <div class="d-flex justify-content-between mb-2">
+                            <span>جاري الرفع...</span>
+                            <span id="progressText">0%</span>
+                        </div>
+                        <div class="progress">
+                            <div class="progress-bar" id="progressBar" style="width: 0%"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Files Toolbar -->
+                <div class="files-toolbar">
+                    <div class="toolbar-left">
+                        <div class="input-group" style="max-width: 300px;">
+                            <input type="text" class="form-control" placeholder="البحث في الملفات..." id="searchInput" onkeyup="searchFiles()">
+                            <button class="btn btn-outline-primary" type="button">
+                                <i class="fas fa-search"></i>
+                            </button>
+                        </div>
+                        
+                        <select class="form-select" id="projectFilter" onchange="filterFiles()">
+                            <option value="">جميع المشاريع</option>
+                            <!-- سيتم ملؤها ديناميكياً -->
+                        </select>
+                        
+                        <div class="file-type-filter">
+                            <span class="type-badge active" data-type="">الكل</span>
+                            <span class="type-badge" data-type="image">صور</span>
+                            <span class="type-badge" data-type="document">مستندات</span>
+                            <span class="type-badge" data-type="video">فيديو</span>
+                            <span class="type-badge" data-type="archive">أرشيف</span>
+                        </div>
+                    </div>
+                    
+                    <div class="toolbar-right">
+                        <div class="view-toggle">
+                            <button class="active" onclick="toggleView('grid')">
+                                <i class="fas fa-th"></i>
+                            </button>
+                            <button onclick="toggleView('list')">
+                                <i class="fas fa-list"></i>
+                            </button>
+                        </div>
+                        
+                        <button class="btn btn-outline-primary" onclick="refreshFiles()">
+                            <i class="fas fa-sync-alt"></i> تحديث
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Files Grid -->
+                <div class="files-grid" id="filesGrid">
+                    <!-- سيتم ملؤها ديناميكياً -->
+                </div>
+
+                <!-- Files List -->
+                <div class="files-list" id="filesList">
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>الاسم</th>
+                                    <th>النوع</th>
+                                    <th>الحجم</th>
+                                    <th>المشروع</th>
+                                    <th>التاريخ</th>
+                                    <th>الإجراءات</th>
+                                </tr>
+                            </thead>
+                            <tbody id="filesTableBody">
+                                <!-- سيتم ملؤها ديناميكياً -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Empty State -->
+                <div class="empty-state" id="emptyState" style="display: none;">
+                    <i class="fas fa-folder-open"></i>
+                    <h3>لا توجد ملفات</h3>
+                    <p>ابدأ برفع ملفاتك الأولى لتتمكن من إدارتها وتنظيمها</p>
+                    <button class="btn btn-primary" onclick="document.getElementById('fileInput').click()">
+                        <i class="fas fa-upload"></i> رفع ملف جديد
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Firebase SDK -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+        import { getAuth } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+        import { getFirestore, collection, addDoc, getDocs, doc, deleteDoc, query, where, orderBy } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+        import { getStorage, ref, uploadBytesResumable, getDownloadURL, deleteObject } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-storage.js";
+
+        // Firebase configuration
+        const firebaseConfig = {
+            apiKey: "AIzaSyDLMLtcedM116Iqh5-WiY72DKkdDGAp0ds",
+            authDomain: "zela-general-administrat-f01c8.firebaseapp.com",
+            databaseURL: "https://zela-general-administrat-f01c8-default-rtdb.firebaseio.com",
+            projectId: "zela-general-administrat-f01c8",
+            storageBucket: "zela-general-administrat-f01c8.firebasestorage.app",
+            messagingSenderId: "321074494055",
+            appId: "1:321074494055:web:bc5fa016d5f701f2d7f2c2",
+            measurementId: "G-LXFKKER5R6"
+        };
+
+        // Initialize Firebase
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+        const storage = getStorage(app);
+
+        // Make Firebase available globally
+        window.auth = auth;
+        window.db = db;
+        window.storage = storage;
+        window.collection = collection;
+        window.addDoc = addDoc;
+        window.getDocs = getDocs;
+        window.doc = doc;
+        window.deleteDoc = deleteDoc;
+        window.query = query;
+        window.where = where;
+        window.orderBy = orderBy;
+        window.ref = ref;
+        window.uploadBytesResumable = uploadBytesResumable;
+        window.getDownloadURL = getDownloadURL;
+        window.deleteObject = deleteObject;
+    </script>
+
+    <script>
+        let currentUser = null;
+        let selectedLocation = null;
+        let allFiles = [];
+        let filteredFiles = [];
+        let currentView = 'grid';
+
+        // تحميل بيانات المستخدم
+        function loadUserData() {
+            const userData = JSON.parse(localStorage.getItem('currentUser') || '{}');
+            selectedLocation = localStorage.getItem('selectedLocation') || 'general';
+            
+            if (!userData.uid) {
+                window.location.href = 'login.html';
+                return;
+            }
+            
+            currentUser = userData;
+            
+            // تحميل البيانات
+            loadFiles();
+            loadProjects();
+            setupEventListeners();
+        }
+
+        // إعداد مستمعي الأحداث
+        function setupEventListeners() {
+            const uploadZone = document.getElementById('uploadZone');
+            const fileInput = document.getElementById('fileInput');
+            
+            // Drag and Drop
+            uploadZone.addEventListener('dragover', function(e) {
+                e.preventDefault();
+                uploadZone.classList.add('dragover');
+            });
+            
+            uploadZone.addEventListener('dragleave', function(e) {
+                e.preventDefault();
+                uploadZone.classList.remove('dragover');
+            });
+            
+            uploadZone.addEventListener('drop', function(e) {
+                e.preventDefault();
+                uploadZone.classList.remove('dragover');
+                
+                const files = e.dataTransfer.files;
+                if (files.length > 0) {
+                    uploadFiles(files);
+                }
+            });
+            
+            // File Input Change
+            fileInput.addEventListener('change', function(e) {
+                if (e.target.files.length > 0) {
+                    uploadFiles(e.target.files);
+                }
+            });
+            
+            // Type Filter
+            document.querySelectorAll('.type-badge').forEach(badge => {
+                badge.addEventListener('click', function() {
+                    document.querySelectorAll('.type-badge').forEach(b => b.classList.remove('active'));
+                    this.classList.add('active');
+                    filterFilesByType(this.dataset.type);
+                });
+            });
+        }
+
+        // رفع الملفات
+        async function uploadFiles(files) {
+            const progressContainer = document.getElementById('uploadProgress');
+            const progressBar = document.getElementById('progressBar');
+            const progressText = document.getElementById('progressText');
+            
+            progressContainer.style.display = 'block';
+            
+            for (let i = 0; i < files.length; i++) {
+                const file = files[i];
+                
+                try {
+                    // إنشاء مرجع للملف
+                    const fileName = `${Date.now()}_${file.name}`;
+                    const storageRef = window.ref(window.storage, `files/${selectedLocation}/${fileName}`);
+                    
+                    // رفع الملف
+                    const uploadTask = window.uploadBytesResumable(storageRef, file);
+                    
+                    // تتبع التقدم
+                    uploadTask.on('state_changed', 
+                        (snapshot) => {
+                            const progress = (snapshot.bytesTransferred / snapshot.totalBytes) * 100;
+                            progressBar.style.width = progress + '%';
+                            progressText.textContent = Math.round(progress) + '%';
+                        },
+                        (error) => {
+                            console.error('خطأ في رفع الملف:', error);
+                            showAlert('حدث خطأ في رفع الملف: ' + file.name, 'danger');
+                        },
+                        async () => {
+                            // الرفع مكتمل
+                            const downloadURL = await window.getDownloadURL(uploadTask.snapshot.ref);
+                            
+                            // حفظ معلومات الملف في Firestore
+                            await window.addDoc(window.collection(window.db, 'files'), {
+                                name: file.name,
+                                originalName: file.name,
+                                size: file.size,
+                                type: file.type,
+                                category: getFileCategory(file.type),
+                                url: downloadURL,
+                                path: `files/${selectedLocation}/${fileName}`,
+                                location: selectedLocation,
+                                uploadedBy: currentUser.uid,
+                                uploaderName: currentUser.name,
+                                uploadedAt: new Date(),
+                                projectId: null // يمكن ربطه بمشروع لاحقاً
+                            });
+                            
+                            showAlert(`تم رفع الملف ${file.name} بنجاح`, 'success');
+                        }
+                    );
+                    
+                } catch (error) {
+                    console.error('خطأ في رفع الملف:', error);
+                    showAlert('حدث خطأ في رفع الملف: ' + file.name, 'danger');
+                }
+            }
+            
+            // إخفاء شريط التقدم وإعادة تحميل الملفات
+            setTimeout(() => {
+                progressContainer.style.display = 'none';
+                progressBar.style.width = '0%';
+                progressText.textContent = '0%';
+                document.getElementById('fileInput').value = '';
+                loadFiles();
+            }, 1000);
+        }
+
+        // تحديد فئة الملف
+        function getFileCategory(mimeType) {
+            if (mimeType.startsWith('image/')) return 'image';
+            if (mimeType.startsWith('video/')) return 'video';
+            if (mimeType.startsWith('audio/')) return 'audio';
+            if (mimeType.includes('pdf') || 
+                mimeType.includes('word') || 
+                mimeType.includes('document') ||
+                mimeType.includes('text')) return 'document';
+            if (mimeType.includes('zip') || 
+                mimeType.includes('rar') || 
+                mimeType.includes('archive')) return 'archive';
+            return 'other';
+        }
+
+        // تحميل الملفات
+        async function loadFiles() {
+            try {
+                let filesQuery;
+                
+                if (currentUser.role === 'admin') {
+                    filesQuery = window.query(
+                        window.collection(window.db, 'files'),
+                        window.orderBy('uploadedAt', 'desc')
+                    );
+                } else {
+                    filesQuery = window.query(
+                        window.collection(window.db, 'files'),
+                        window.where('location', '==', selectedLocation),
+                        window.orderBy('uploadedAt', 'desc')
+                    );
+                }
+                
+                const snapshot = await window.getDocs(filesQuery);
+                allFiles = [];
+                
+                snapshot.forEach(doc => {
+                    allFiles.push({ id: doc.id, ...doc.data() });
+                });
+                
+                filteredFiles = [...allFiles];
+                displayFiles();
+                
+            } catch (error) {
+                console.error('خطأ في تحميل الملفات:', error);
+                showAlert('خطأ في تحميل الملفات', 'danger');
+            }
+        }
+
+        // عرض الملفات
+        function displayFiles() {
+            if (currentView === 'grid') {
+                displayFilesGrid();
+            } else {
+                displayFilesList();
+            }
+        }
+
+        // عرض الملفات في شكل شبكة
+        function displayFilesGrid() {
+            const filesGrid = document.getElementById('filesGrid');
+            const emptyState = document.getElementById('emptyState');
+            
+            if (filteredFiles.length === 0) {
+                filesGrid.innerHTML = '';
+                emptyState.style.display = 'block';
+                return;
+            }
+            
+            emptyState.style.display = 'none';
+            filesGrid.innerHTML = '';
+            
+            filteredFiles.forEach(file => {
+                const fileCard = createFileCard(file);
+                filesGrid.appendChild(fileCard);
+            });
+        }
+
+        // عرض الملفات في شكل قائمة
+        function displayFilesList() {
+            const filesGrid = document.getElementById('filesGrid');
+            const filesList = document.getElementById('filesList');
+            const tbody = document.getElementById('filesTableBody');
+            const emptyState = document.getElementById('emptyState');
+            
+            filesGrid.style.display = 'none';
+            filesList.style.display = 'block';
+            
+            if (filteredFiles.length === 0) {
+                tbody.innerHTML = '';
+                emptyState.style.display = 'block';
+                return;
+            }
+            
+            emptyState.style.display = 'none';
+            tbody.innerHTML = '';
+            
+            filteredFiles.forEach(file => {
+                const row = createFileRow(file);
+                tbody.appendChild(row);
+            });
+        }
+
+        // إنشاء بطاقة ملف
+        function createFileCard(file) {
+            const card = document.createElement('div');
+            card.className = 'file-card';
+            
+            const fileIcon = getFileIcon(file.category);
+            const fileSize = formatFileSize(file.size);
+            const uploadDate = file.uploadedAt ? new Date(file.uploadedAt.seconds * 1000).toLocaleDateString('ar-EG') : 'غير محدد';
+            
+            card.innerHTML = `
+                <div class="file-preview">
+                    <div class="file-icon">
+                        <i class="${fileIcon}"></i>
+                    </div>
+                    <div class="file-type-badge">${file.category || 'ملف'}</div>
+                </div>
+                
+                <div class="file-info">
+                    <div class="file-name" title="${file.name}">${file.name}</div>
+                    
+                    <div class="file-meta">
+                        <span class="file-size">${fileSize}</span>
+                        <span class="file-date">${uploadDate}</span>
+                    </div>
+                    
+                    <div class="file-actions">
+                        <button class="btn btn-sm btn-outline-success" onclick="downloadFile('${file.id}', '${file.url}', '${file.name}')">
+                            <i class="fas fa-download"></i>
+                        </button>
+                        <button class="btn btn-sm btn-outline-primary" onclick="viewFile('${file.url}')">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                        <button class="btn btn-sm btn-outline-danger" onclick="deleteFile('${file.id}', '${file.path}')">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
+                </div>
+            `;
+            
+            return card;
+        }
+
+        // إنشاء صف ملف
+        function createFileRow(file) {
+            const row = document.createElement('tr');
+            
+            const fileIcon = getFileIcon(file.category);
+            const fileSize = formatFileSize(file.size);
+            const uploadDate = file.uploadedAt ? new Date(file.uploadedAt.seconds * 1000).toLocaleDateString('ar-EG') : 'غير محدد';
+            
+            row.innerHTML = `
+                <td>
+                    <div class="d-flex align-items-center">
+                        <i class="${fileIcon} me-2 text-primary"></i>
+                        <span>${file.name}</span>
+                    </div>
+                </td>
+                <td><span class="badge bg-primary">${file.category || 'ملف'}</span></td>
+                <td>${fileSize}</td>
+                <td>${file.projectName || 'غير محدد'}</td>
+                <td>${uploadDate}</td>
+                <td>
+                    <div class="btn-group btn-group-sm">
+                        <button class="btn btn-outline-success" onclick="downloadFile('${file.id}', '${file.url}', '${file.name}')">
+                            <i class="fas fa-download"></i>
+                        </button>
+                        <button class="btn btn-outline-primary" onclick="viewFile('${file.url}')">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                        <button class="btn btn-outline-danger" onclick="deleteFile('${file.id}', '${file.path}')">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
+                </td>
+            `;
+            
+            return row;
+        }
+
+        // الحصول على أيقونة الملف
+        function getFileIcon(category) {
+            switch (category) {
+                case 'image': return 'fas fa-image';
+                case 'video': return 'fas fa-video';
+                case 'audio': return 'fas fa-music';
+                case 'document': return 'fas fa-file-alt';
+                case 'archive': return 'fas fa-file-archive';
+                default: return 'fas fa-file';
+            }
+        }
+
+        // تنسيق حجم الملف
+        function formatFileSize(bytes) {
+            if (bytes === 0) return '0 بايت';
+            
+            const k = 1024;
+            const sizes = ['بايت', 'كيلوبايت', 'ميجابايت', 'جيجابايت'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            
+            return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+        }
+
+        // تبديل العرض
+        function toggleView(view) {
+            currentView = view;
+            
+            const gridBtn = document.querySelector('.view-toggle button:first-child');
+            const listBtn = document.querySelector('.view-toggle button:last-child');
+            const filesGrid = document.getElementById('filesGrid');
+            const filesList = document.getElementById('filesList');
+            
+            if (view === 'grid') {
+                gridBtn.classList.add('active');
+                listBtn.classList.remove('active');
+                filesGrid.style.display = 'grid';
+                filesList.style.display = 'none';
+                displayFilesGrid();
+            } else {
+                listBtn.classList.add('active');
+                gridBtn.classList.remove('active');
+                displayFilesList();
+            }
+        }
+
+        // تصفية الملفات حسب النوع
+        function filterFilesByType(type) {
+            if (!type) {
+                filteredFiles = [...allFiles];
+            } else {
+                filteredFiles = allFiles.filter(file => file.category === type);
+            }
+            displayFiles();
+        }
+
+        // البحث في الملفات
+        function searchFiles() {
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+            
+            if (!searchTerm) {
+                filteredFiles = [...allFiles];
+            } else {
+                filteredFiles = allFiles.filter(file => 
+                    file.name.toLowerCase().includes(searchTerm) ||
+                    (file.uploaderName && file.uploaderName.toLowerCase().includes(searchTerm))
+                );
+            }
+            displayFiles();
+        }
+
+        // تصفية الملفات حسب المشروع
+        function filterFiles() {
+            const projectId = document.getElementById('projectFilter').value;
+            
+            if (!projectId) {
+                filteredFiles = [...allFiles];
+            } else {
+                filteredFiles = allFiles.filter(file => file.projectId === projectId);
+            }
+            displayFiles();
+        }
+
+        // تحميل ملف
+        function downloadFile(fileId, url, fileName) {
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = fileName;
+            link.target = '_blank';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        // عرض ملف
+        function viewFile(url) {
+            window.open(url, '_blank');
+        }
+
+        // حذف ملف
+        async function deleteFile(fileId, filePath) {
+            if (!confirm('هل أنت متأكد من حذف هذا الملف؟')) {
+                return;
+            }
+            
+            try {
+                // حذف الملف من Storage
+                const fileRef = window.ref(window.storage, filePath);
+                await window.deleteObject(fileRef);
+                
+                // حذف معلومات الملف من Firestore
+                await window.deleteDoc(window.doc(window.db, 'files', fileId));
+                
+                showAlert('تم حذف الملف بنجاح', 'success');
+                loadFiles();
+                
+            } catch (error) {
+                console.error('خطأ في حذف الملف:', error);
+                showAlert('حدث خطأ في حذف الملف', 'danger');
+            }
+        }
+
+        // تحميل المشاريع
+        async function loadProjects() {
+            try {
+                let projectsQuery;
+                
+                if (currentUser.role === 'admin') {
+                    projectsQuery = window.collection(window.db, 'projects');
+                } else {
+                    projectsQuery = window.query(
+                        window.collection(window.db, 'projects'),
+                        window.where('location', '==', selectedLocation)
+                    );
+                }
+                
+                const snapshot = await window.getDocs(projectsQuery);
+                const select = document.getElementById('projectFilter');
+                
+                snapshot.forEach(doc => {
+                    const project = doc.data();
+                    const option = document.createElement('option');
+                    option.value = doc.id;
+                    option.textContent = project.name;
+                    select.appendChild(option);
+                });
+                
+            } catch (error) {
+                console.error('خطأ في تحميل المشاريع:', error);
+            }
+        }
+
+        // تحديث الملفات
+        function refreshFiles() {
+            loadFiles();
+            showAlert('تم تحديث قائمة الملفات', 'success');
+        }
+
+        // عرض رسالة
+        function showAlert(message, type = 'info') {
+            const alertDiv = document.createElement('div');
+            alertDiv.className = `alert alert-${type} alert-dismissible fade show position-fixed`;
+            alertDiv.style.cssText = 'top: 20px; left: 20px; z-index: 9999; min-width: 300px;';
+            alertDiv.innerHTML = `
+                ${message}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            `;
+            
+            document.body.appendChild(alertDiv);
+            
+            setTimeout(() => {
+                alertDiv.remove();
+            }, 5000);
+        }
+
+        // تحميل الصفحة
+        document.addEventListener('DOMContentLoaded', function() {
+            loadUserData();
+        });
+
+        // جعل الدوال متاحة عالمياً
+        window.toggleView = toggleView;
+        window.searchFiles = searchFiles;
+        window.filterFiles = filterFiles;
+        window.refreshFiles = refreshFiles;
+        window.downloadFile = downloadFile;
+        window.viewFile = viewFile;
+        window.deleteFile = deleteFile;
+    </script>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
